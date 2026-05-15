@@ -57,7 +57,7 @@ function isRetryableNetworkError(error) {
     return typeof code === "string" && RETRYABLE_ERROR_CODES.has(code);
 }
 function isRetryableHttpStatus(statusCode) {
-    return statusCode === 429 || (statusCode >= 500 && statusCode < 600);
+    return statusCode === 408 || statusCode === 429 || (statusCode >= 500 && statusCode < 600);
 }
 function createAbortError() {
     const error = new Error("Операция остановлена пользователем.");
