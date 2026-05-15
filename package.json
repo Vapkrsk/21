@@ -1,0 +1,233 @@
+{
+  "name": "ruvibe",
+  "displayName": "Рувайб",
+  "description": "Русскоязычный AI coding chat для VS Code с доступом к файлам и OpenAI-compatible моделям.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "icon": "media/extension-icon.png",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Machine Learning",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "agent",
+    "chat",
+    "coding",
+    "codegen",
+    "vibecoding",
+    "panel",
+    "russian",
+    "openai-compatible",
+    "routerai"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+"viewsContainers": {
+    "activitybar": [
+      {
+        "id": "vibecoder-sidebar",
+        "title": "VibeCoder",
+        "icon": "media/vibecoder-activity.svg",
+        "location": "right"
+      }
+    ]
+  },
+    "views": {
+      "vibecoder-sidebar": [
+        {
+          "id": "vibecoder.chatView",
+          "name": "Чат",
+          "contextualTitle": "Чат VibeCoder",
+          "icon": "media/vibecoder-view.svg",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "vibecoder.openPanel",
+        "title": "Открыть чат",
+        "category": "VibeCoder",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "vibecoder.openRightSidebar",
+        "title": "Открыть чат внизу",
+        "category": "VibeCoder",
+        "icon": "$(layout-panel)"
+      },
+      {
+        "command": "vibecoder.clearConversation",
+        "title": "Новый чат",
+        "category": "VibeCoder",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "vibecoder.setApiKey",
+        "title": "Сохранить API Key",
+        "category": "VibeCoder",
+        "icon": "$(key)"
+      },
+      {
+        "command": "vibecoder.clearApiKey",
+        "title": "Удалить API Key",
+        "category": "VibeCoder",
+        "icon": "$(trash)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "vibecoder.clearConversation",
+          "when": "view == vibecoder.chatView",
+          "group": "menu@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "VibeCoder",
+      "properties": {
+        "vibecoder.baseUrl": {
+          "type": "string",
+          "default": "https://routerai.ru/api/v1/chat/completions",
+          "description": "Base URL или полный URL OpenAI-compatible метода chat/completions."
+        },
+        "vibecoder.model": {
+          "type": "string",
+          "default": "openai/gpt-5.4-nano",
+          "description": "Модель по умолчанию для кодинга."
+        },
+        "vibecoder.apiKey": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Опциональный API Key. Предпочтительно хранить через команду `VibeCoder: Сохранить API Key`, чтобы ключ лежал в Secret Storage."
+        },
+        "vibecoder.temperature": {
+          "type": "number",
+          "default": 0.2,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Температура для ответа модели."
+        },
+        "vibecoder.adaptiveTemperature": {
+          "type": "boolean",
+          "default": true,
+          "description": "Адаптивно меняет temperature по режиму: review, planning, architecture, refactor и другим."
+        },
+        "vibecoder.maxIterations": {
+          "type": "number",
+          "default": 12,
+          "minimum": 1,
+          "maximum": 30,
+          "description": "Максимум агентных шагов с tool calls за один запрос."
+        },
+        "vibecoder.autoApplyChanges": {
+          "type": "boolean",
+          "default": true,
+          "description": "Если запрос похож на реализацию, агент по умолчанию вносит изменения в файлы, а не ограничивается текстовым ответом."
+        },
+        "vibecoder.allowFullFilesystemAccess": {
+          "type": "boolean",
+          "default": true,
+          "description": "Разрешает абсолютные пути и работу не только внутри workspace."
+        },
+        "vibecoder.allowTerminalCommands": {
+          "type": "boolean",
+          "default": true,
+          "description": "Разрешает агенту запускать shell-команды в терминале VS Code."
+        },
+        "vibecoder.terminalTimeoutMs": {
+          "type": "number",
+          "default": 120000,
+          "minimum": 1000,
+          "maximum": 600000,
+          "description": "Таймаут одной терминальной команды в миллисекундах."
+        },
+        "vibecoder.enableSkills": {
+          "type": "boolean",
+          "default": true,
+          "description": "Включает поддержку Skills (SKILL.md), включая встроенные planning/review/refactor/verify."
+        },
+        "vibecoder.skillsPaths": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "description": "Дополнительные папки со Skills. Каждый skill должен содержать SKILL.md."
+        },
+        "vibecoder.enableMcp": {
+          "type": "boolean",
+          "default": false,
+          "description": "Включает поддержку MCP stdio-servers."
+        },
+        "vibecoder.mcpServers": {
+          "type": "object",
+          "default": {},
+          "description": "JSON-объект с конфигами MCP stdio-servers: command, args, cwd, env, enabled."
+        },
+        "vibecoder.maxRetries": {
+          "type": "number",
+          "default": 5,
+          "minimum": 0,
+          "maximum": 15,
+          "description": "Максимум повторных попыток запроса к API при сетевых ошибках и 5xx статусах (0 = без повторов)."
+        },
+        "vibecoder.retryDelayMs": {
+          "type": "number",
+          "default": 1500,
+          "minimum": 200,
+          "maximum": 30000,
+          "description": "Базовая задержка между повторными попытками в мс. Фактическая задержка растёт экспоненциально: baseDelay * 2^attempt + random jitter."
+        },
+        "vibecoder.requestTimeoutMs": {
+          "type": "number",
+          "default": 180000,
+          "minimum": 30000,
+          "maximum": 600000,
+          "description": "API request timeout in milliseconds."
+        },
+        "vibecoder.parallelCoding": {
+          "type": "boolean",
+          "default": false,
+          "description": "Включает оркестр агентов: младший агент, три параллельных исполнителя и обязательный сеньор quality gate."
+        },
+        "vibecoder.parallelModelsJson": {
+          "type": "string",
+          "default": "[]",
+          "markdownDescription": "Опциональная JSON-настройка моделей ролей оркестра, например `[ {\"modelId\":\"model\",\"role\":\"junior\"}, {\"modelId\":\"model\",\"role\":\"executor\"}, {\"modelId\":\"model\",\"role\":\"senior\"} ]`. Если пусто, все роли используют текущую модель."
+        },
+        "vibecoder.parallelMaxConcurrency": {
+          "type": "number",
+          "default": 1,
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Сколько агентов-исполнителей оркестра запускать одновременно. 1 надежнее для локальных и нестабильных провайдеров, 3 быстрее при поддержке параллельных запросов."
+        },
+        "vibecoder.parallelMergeStrategy": {
+          "type": "string",
+          "default": "sequential",
+          "enum": ["sequential", "best_result", "vote", "first_complete"],
+          "description": "Стратегия объединения для старого параллельного режима. Оркестр использует итог сеньора."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.9.1",
+    "@types/node": "^24.7.2",
+    "@types/vscode": "^1.96.0",
+    "typescript": "^5.9.3"
+  }
+}
